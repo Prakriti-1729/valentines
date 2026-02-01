@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 🌹</title>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --bg-color: #fff0f3;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: default;
+        }
+
+        /* --- Name Input Section --- */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s;
+        }
+
+        input {
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            outline: none;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 250px;
+        }
+
+        /* --- Main Card --- */
+        .card {
+            background: var(--glass);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(255, 77, 109, 0.2);
+            text-align: center;
+            max-width: 450px;
+            border: 2px solid white;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gif-area img {
+            width: 180px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 { color: #d90429; font-size: 2rem; margin-bottom: 30px; }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            height: 60px; 
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-yes {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            z-index: 20;
+            transition: transform 0.2s;
+        }
+
+        .btn-yes:hover { transform: scale(1.05); }
+
+        .btn-no {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            position: absolute; 
+            transition: all 0.5s ease; /* Smooth Glide */
+        }
+
+        /* --- Trail & Effects --- */
+        .trail {
+            position: fixed;
+            pointer-events: none;
+            font-size: 20px;
+            z-index: 50;
+            opacity: 1;
+            animation: fadeUp 1s forwards;
+        }
+
+        @keyframes fadeUp {
+            to { transform: translateY(-50px); opacity: 0; }
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- Modal for "No" attempts --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+            animation: popIn 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        @keyframes popIn { from {transform: scale(0.8);} to {transform: scale(1);} }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h2 style="color: var(--primary)">Who is this?</h2>
+        <input type="text" id="username" placeholder="Enter your name..." autocomplete="off">
+        <button class="btn-yes" onclick="enterSite()">Continue ❤️</button>
+    </div>
+
+    <div class="card hidden" id="main-card">
+        <div class="gif-area">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHY5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXUmcGlkPWFwaV9pbnRlcm5hbCZlcT1n/c76IJLufpNwSULPk77/giphy.gif" id="main-gif">
+        </div>
+        <h1 id="question">Will you be my Valentine?</h1>
+        
+        <div class="btn-group">
+            <button class="btn-yes" onclick="handleYes()">YES!</button>
+            <button class="btn-no" id="no-btn">No</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="modal-text" style="color: #c9184a; margin-bottom: 20px;">Are you sure?</h3>
+            <button class="btn-yes" onclick="closeModal()">Try Again</button>
+        </div>
+    </div>
+
+    <div id="success-screen" class="hidden" style="text-align: center;">
+        <h1 style="font-size: 3rem; color: var(--primary);">YAY! ❤️</h1>
+        <p>It's a date!</p>
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Y5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXU5eXUmcGlkPWFwaV9pbnRlcm5hbCZlcT1n/KztT2c4u8mYYUiMKdJ/giphy.gif" width="250">
+    </div>
+
+    <div id="sad-screen" class="hidden" style="text-align: center;">
+        <h1 style="color: #555;">Okay... I understand. 💔</h1>
+        <p>Maybe next year.</p>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🚨 PASTE YOUR GOOGLE SHEET URL HERE 🚨
+        // ==========================================
+        const GOOGLE_SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE"; 
+        
+        let currentUser = "";
+        let noClicks = 0;
+        const MAX_CLICKS_TO_GIVE_UP = 10; // Set this to 100 if you want them to suffer
+
+        // --- 1. Entry Logic ---
+        function enterSite() {
+            const input = document.getElementById('username');
+            if(input.value.trim() === "") {
+                alert("Please enter your name!");
+                return;
+            }
+            currentUser = input.value;
+            document.getElementById('login-screen').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-card').classList.remove('hidden');
+                document.getElementById('question').innerText = `Hey ${currentUser}, will you be my Valentine?`;
+                
+                const noBtn = document.getElementById('no-btn');
+                noBtn.style.position = "static"; 
+            }, 500);
+        }
+
+        // --- 2. Backend Saving ---
+        function sendData(response) {
+            if(!GOOGLE_SCRIPT_URL.includes("http")) { 
+                console.log("Testing Mode (No Backend URL)"); return; 
+            }
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: currentUser, response: response })
+            }).then(() => console.log("Data Sent"));
+        }
+
+        // --- 3. Interaction Logic ---
+        function handleYes() {
+            sendData("Yes");
+            document.getElementById('main-card').classList.add('hidden');
+            document.getElementById('success-screen').classList.remove('hidden');
+            createConfetti();
+        }
+
+        // --- THE 100 RANDOM RESPONSES ---
+        const excuses = [
+            "Are you sure?", "Really sure?", "Think again!", "Last chance!", "Surely not?", 
+            "You might regret this!", "Give it another thought!", "Are you absolutely certain?", 
+            "This could be a mistake!", "Have a heart!", "Don't be so cold!", "Change of heart?", 
+            "Wouldn't you reconsider?", "Is that your final answer?", "You're breaking my heart ;(", 
+            "Plsss? 🥺", "I made this website for you!", "You can't do this to me!", 
+            "Look at the cute kitty!", "I'll buy you chocolate!", "I'll buy you flowers!", 
+            "I'll cook for you!", "I'll do the dishes!", "Don't press No!", "Wrong button!", 
+            "Error 404: No not found", "Click the other one!", "The green button is better!", 
+            "Just click Yes!", "Why are you doing this?", "Please?", "Pretty please?", 
+            "Pretty please with a cherry on top?", "I'm gonna cry...", "I'm actually crying...", 
+            "Don't make me sad!", "My heart is breaking...", "This is illegal!", 
+            "I'm calling the police!", "The yes button is glowing!", "Look how shiny Yes is!", 
+            "No is not an option!", "Try again later!", "System Error: Love Overflow", 
+            "You missed the Yes button!", "Stop playing hard to get!", "I know you want to say Yes!", 
+            "Just admit it!", "You love me really!", "Don't lie to yourself!", "Listen to your heart!", 
+            "What would your mother say?", "Think of the future!", "We could be great!", 
+            "Perfect match!", "Soulmates!", "Destiny!", "Fate!", "Serendipity!", "Kismet!", 
+            "Meant to be!", "Written in the stars!", "Don't fight it!", "Surrender to the love!", 
+            "Resistance is futile!", "I am your density!", "I mean destiny!", "Oops!", 
+            "Fat finger?", "Did you sneeze?", "Elbow hit the keyboard?", "Cat walked on keyboard?", 
+            "Wind blew the mouse?", "Gravity malfunction?", "Time loop?", "Déjà vu?", 
+            "Glitch in the matrix?", "Hacking detected!", "Firewall blocking No!", 
+            "Access Denied!", "Admin permission required!", "Sudo say Yes", "Please confirm YES", 
+            "Confirm subscription to My Heart?", "Free trial available!", "Money back guarantee!", 
+            "Lifetime warranty!", "Terms and conditions apply", "Read the fine print!", 
+            "Consult your doctor", "Side effects include happiness", "Warning: Cuteness overload", 
+            "Do not disturb: Love in progress", "Loading romance...", "Buffering love...", 
+            "Connecting to heart...", "Download complete: LOVE", "Install Yes?", 
+            "Update available: Relationship 2.0", "Patching loneliness...", "Bug fix: Rejection", 
+            "Optimizing happiness...", "Rendering future..."
+        ];
+
+        document.getElementById('no-btn').addEventListener('click', () => {
+             if (noClicks < MAX_CLICKS_TO_GIVE_UP) {
+                // Randomly pick a message
+                const randomIndex = Math.floor(Math.random() * excuses.length);
+                document.getElementById('modal-text').innerText = excuses[randomIndex];
+                document.getElementById('modal').classList.remove('hidden');
+                noClicks++;
+            } else {
+                sendData("No");
+                document.getElementById('main-card').classList.add('hidden');
+                document.getElementById('sad-screen').classList.remove('hidden');
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        // --- 4. Physics Engine (Move Button) ---
+        const noBtn = document.getElementById('no-btn');
+        
+        document.addEventListener('mousemove', (e) => {
+            if(noClicks >= MAX_CLICKS_TO_GIVE_UP) return;
+
+            const btnRect = noBtn.getBoundingClientRect();
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+            const distance = Math.hypot(mouseX - btnCenterX, mouseY - btnCenterY);
+
+            // Move if mouse is within 100px
+            if (distance < 100) {
+                moveButtonAway();
+            }
+        });
+
+        function moveButtonAway() {
+            if (noBtn.style.position !== 'fixed') {
+                noBtn.style.position = 'fixed';
+            }
+            const padding = 50; 
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            const randomX = Math.random() * (maxX - padding) + padding;
+            const randomY = Math.random() * (maxY - padding) + padding;
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // --- 5. Trail Effect ---
+        let lastX = 0, lastY = 0;
+        document.addEventListener('mousemove', (e) => {
+            if (Math.hypot(e.pageX - lastX, e.pageY - lastY) > 30) {
+                const t = document.createElement('div');
+                t.className = 'trail';
+                t.innerText = '💖';
+                t.style.left = e.pageX + 'px';
+                t.style.top = e.pageY + 'px';
+                document.body.appendChild(t);
+                lastX = e.pageX;
+                lastY = e.pageY;
+                setTimeout(() => t.remove(), 800);
+            }
+        });
+
+        // --- 6. Confetti ---
+        function createConfetti() {
+            for(let i=0; i<50; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '100vh';
+                heart.style.fontSize = Math.random() * 2 + 1 + 'rem';
+                heart.style.transition = 'top 3s ease-out, opacity 3s';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.style.top = '-10vh';
+                    heart.style.opacity = '0';
+                }, 100);
+            }
+        }
+    </script>
+</body>
+</html>
